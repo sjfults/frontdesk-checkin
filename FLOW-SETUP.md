@@ -22,7 +22,7 @@ json(base64ToString(coalesce(json(string(triggerBody()))?['$content'], base64(st
 
 ## 3. Send the email
 
-5. Add a **Condition**. In the left box, insert `outputs('Compose')?['photoBase64']`, choose **is not equal to**, and leave the right box empty.
+5. Add a **Condition**. In the left box, insert `length(coalesce(outputs('Compose')?['photoBase64'], ''))`, choose **is greater than**, and type `0` in the right box. (This sends check-ins with a photo down the True branch.)
 6. Under **True**, add **Office 365 Outlook → Send an email from a shared mailbox (V2)** (or **Send an email (V2)** to send from your own account):
 
 | Field | Expression |
