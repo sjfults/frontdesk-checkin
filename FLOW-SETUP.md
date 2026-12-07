@@ -2,7 +2,7 @@
 
 The iPad sends each check-in to a Power Automate flow. The flow emails the host from your Microsoft 365 mailbox. This takes about 10 minutes and needs a **Power Automate Premium** license (the "When an HTTP request is received" trigger is premium).
 
-> Tip: send from a shared mailbox such as `frontdesk@slalom.com` rather than your own. You'll need "Send As" permission on it (your M365 admin can grant this).
+> Emails are sent from your own account with **Send an email (V2)**. To send from a front-desk address instead, ask your M365 admin for a real shared mailbox with "Send As" permission, then use **Send an email from a shared mailbox (V2)**. A Teams channel or distribution-list address won't work as the sender.
 
 ## 1. Create the flow
 
@@ -23,11 +23,10 @@ json(base64ToString(coalesce(json(string(triggerBody()))?['$content'], base64(st
 ## 3. Send the email
 
 5. Add a **Condition**. In the left box, insert `length(coalesce(outputs('Compose')?['photoBase64'], ''))`, choose **is greater than**, and type `0` in the right box. (This sends check-ins with a photo down the True branch.)
-6. Under **True**, add **Office 365 Outlook → Send an email from a shared mailbox (V2)** (or **Send an email (V2)** to send from your own account):
+6. Under **True**, add **Office 365 Outlook → Send an email (V2)**:
 
 | Field | Expression |
 |---|---|
-| Original Mailbox Address | your front-desk mailbox, typed normally (shared-mailbox action only) |
 | To | `outputs('Compose')?['hostEmail']` |
 | Subject | `outputs('Compose')?['subject']` |
 | Body | `outputs('Compose')?['html']` |
