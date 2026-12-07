@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Front Desk">
+<meta name="theme-color" content="#0F1C41">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" href="img/icon.svg">
+<title>Front Desk · Visitor check-in</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="kiosk">
+
+  <!-- Welcome -->
+  <section class="screen welcome active" id="s-welcome">
+    <div class="art" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span></div>
+    <img class="logo" id="logo" src="img/logo-white.svg" alt="Slalom" draggable="false">
+    <div class="welcome-body">
+      <h1 class="display" id="welcome-title">Welcome to Slalom.</h1>
+      <p class="lede" id="welcome-msg"></p>
+      <div class="welcome-actions">
+        <button class="btn btn-lime big" data-go="details">Check in</button>
+        <button class="btn btn-outline big" data-go="checkout">I’m leaving</button>
+      </div>
+    </div>
+    <div class="clock" id="clock"></div>
+    <div class="setup-hint" id="setup-hint" hidden>Setup needed: press and hold the logo for 2 seconds.</div>
+  </section>
+
+  <!-- Step: details -->
+  <section class="screen step" id="s-details">
+    <header class="step-head"><button class="back" data-back aria-label="Back">←</button><ol class="dots" data-step="1"></ol><button class="cancel" data-cancel>Cancel</button></header>
+    <div class="step-body narrow">
+      <h2 class="display">What’s your name?</h2>
+      <form id="f-details" autocomplete="off">
+        <div class="field"><label for="name">Full name</label><input id="name" placeholder="First and last name" autocapitalize="words" enterkeyhint="next" spellcheck="false"></div>
+        <div class="row2">
+          <div class="field"><label for="company">Company <em>optional</em></label><input id="company" placeholder="Where you work" autocapitalize="words" spellcheck="false"></div>
+          <div class="field" id="email-field"><label for="email">Email <em>optional</em></label><input id="email" type="email" inputmode="email" placeholder="you@company.com" autocapitalize="off" spellcheck="false"></div>
+        </div>
+        <button class="btn btn-blue big full" id="details-next" disabled>Next</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Step: host -->
+  <section class="screen step" id="s-host">
+    <header class="step-head"><button class="back" data-back aria-label="Back">←</button><ol class="dots" data-step="2"></ol><button class="cancel" data-cancel>Cancel</button></header>
+    <div class="step-body">
+      <h2 class="display">Who are you here to see?</h2>
+      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="host-q" placeholder="Start typing a name" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="host-grid" id="host-grid"></div>
+      <p class="empty" id="host-empty" hidden>No one by that name. Check the spelling, or ask at the front desk.</p>
+    </div>
+  </section>
+
+  <!-- Step: photo (optional) -->
+  <section class="screen step" id="s-photo">
+    <header class="step-head"><button class="back" data-back aria-label="Back">←</button><ol class="dots" data-step="3"></ol><button class="cancel" data-cancel>Cancel</button></header>
+    <div class="step-body narrow center">
+      <h2 class="display">Smile!</h2>
+      <p class="lede muted">A quick photo helps your host find you. You can skip this.</p>
+      <div class="camera"><video id="video" playsinline muted autoplay></video><img id="snap" alt="" hidden><div class="cam-msg" id="cam-msg" hidden>Camera unavailable</div></div>
+      <div class="cam-actions">
+        <button class="btn btn-outline-dark big" id="photo-skip">Skip</button>
+        <button class="btn btn-blue big" id="photo-take">Take photo</button>
+        <button class="btn btn-outline-dark big" id="photo-retake" hidden>Retake</button>
+        <button class="btn btn-blue big" id="photo-use" hidden>Use photo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step: purpose -->
+  <section class="screen step" id="s-purpose">
+    <header class="step-head"><button class="back" data-back aria-label="Back">←</button><ol class="dots" data-step="4"></ol><button class="cancel" data-cancel>Cancel</button></header>
+    <div class="step-body narrow">
+      <h2 class="display">What brings you in?</h2>
+      <div class="chips" id="chips">
+        <button class="chip">Meeting</button><button class="chip">Interview</button><button class="chip">Client visit</button>
+        <button class="chip">Delivery</button><button class="chip">Event</button><button class="chip">Other</button>
+      </div>
+      <div class="summary" id="summary"></div>
+      <button class="btn btn-blue big full" id="submit" disabled>Check in</button>
+    </div>
+  </section>
+
+  <!-- Done -->
+  <section class="screen done" id="s-done">
+    <div class="done-body">
+      <div class="check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+      <h2 class="display" id="done-title"></h2>
+      <p class="lede" id="done-msg"></p>
+      <button class="btn btn-outline-dark" data-cancel>Done</button>
+      <div class="countdown"><span id="countdown-bar"></span></div>
+    </div>
+  </section>
+
+  <!-- Checkout -->
+  <section class="screen step" id="s-checkout">
+    <header class="step-head"><button class="back" data-cancel aria-label="Back">←</button><span></span><button class="cancel" data-cancel>Cancel</button></header>
+    <div class="step-body narrow">
+      <h2 class="display">Thanks for visiting.</h2>
+      <p class="lede muted">Tap your name to check out.</p>
+      <div class="onsite" id="onsite"></div>
+      <p class="empty" id="onsite-empty" hidden>No one is checked in right now.</p>
+    </div>
+  </section>
+</div>
+
+<!-- PIN pad -->
+<div class="pin-overlay" id="pin-overlay" hidden>
+  <div class="pin-card">
+    <h3>Front desk admin</h3><p class="muted" id="pin-note">Enter PIN</p>
+    <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-pad" id="pin-pad"></div>
+    <button class="link" id="pin-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- Admin -->
+<div class="admin" id="admin" hidden>
+  <aside class="side">
+    <img src="img/logo-white.svg" alt="Slalom" class="side-logo">
+    <nav>
+      <button class="on" data-tab="visitors">Visitors</button>
+      <button data-tab="hosts">Hosts</button>
+      <button data-tab="email">Email</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+    <button class="btn btn-lime" id="admin-close">Back to check-in</button>
+  </aside>
+  <main>
+    <section class="tab on" id="t-visitors">
+      <header class="top"><div><h2>Visitors</h2><p class="sub" id="today-date"></p></div><button class="btn btn-outline-dark" id="csv">Export CSV</button></header>
+      <div class="stats"><div class="stat"><b id="st-onsite">0</b><span>On site now</span></div><div class="stat"><b id="st-today">0</b><span>Checked in today</span></div><div class="stat"><b id="st-week">0</b><span>Last 7 days</span></div></div>
+      <div class="filters"><button class="pill on" data-f="today">Today</button><button class="pill" data-f="onsite">On site</button><button class="pill" data-f="all">All</button><input id="v-q" placeholder="Search visitors or hosts"></div>
+      <table class="tbl"><thead><tr><th>Visitor</th><th>Host</th><th>Reason</th><th>In</th><th>Out</th><th>Email</th><th></th></tr></thead><tbody id="v-rows"></tbody></table>
+      <p class="none" id="v-none" hidden>No visitors to show.</p>
+    </section>
+
+    <section class="tab" id="t-hosts">
+      <header class="top"><div><h2>Hosts <span class="count" id="h-count"></span></h2><p class="sub">The people visitors can choose. Each one gets the email.</p></div>
+        <label class="btn btn-blue">Import spreadsheet<input type="file" id="import" accept=".csv,.xlsx,.xls,text/csv" hidden></label></header>
+      <div class="notice" id="import-result" hidden></div>
+      <form class="add-host" id="host-form"><input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required><input name="team" placeholder="Team (optional)"><button class="btn btn-outline-dark">Add</button></form>
+      <input class="hsearch" id="h-q" placeholder="Search hosts">
+      <table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Team</th><th></th></tr></thead><tbody id="h-rows"></tbody></table>
+    </section>
+
+    <section class="tab" id="t-email">
+      <header class="top"><div><h2>Email</h2><p class="sub">Host emails are sent by a Power Automate flow from your Microsoft 365 mailbox.</p></div></header>
+      <form class="settings" id="flow-form">
+        <div class="field"><label>Power Automate flow URL</label><input name="flowUrl" placeholder="https://…" autocomplete="off" spellcheck="false"></div>
+        <div class="btnrow"><button class="btn btn-blue">Save</button><span class="saved" hidden>Saved</span></div>
+      </form>
+      <div class="test-box">
+        <h4>Send a test email</h4>
+        <div class="btnrow"><select id="test-host"></select><button class="btn btn-outline-dark" id="test-send">Send test</button></div>
+        <p class="muted" id="test-result"></p>
+      </div>
+      <p class="muted">Setup steps for the flow are in <b>FLOW-SETUP.md</b>.</p>
+    </section>
+
+    <section class="tab" id="t-settings">
+      <header class="top"><div><h2>Settings</h2></div></header>
+      <form class="settings" id="settings-form">
+        <div class="field"><label>Office name (used in emails)</label><input name="officeName"></div>
+        <div class="field"><label>Welcome headline</label><input name="welcomeTitle"></div>
+        <div class="field"><label>Welcome message</label><input name="welcomeMessage"></div>
+        <label class="toggle"><input type="checkbox" name="askPhoto"> Offer an optional visitor photo</label>
+        <label class="toggle"><input type="checkbox" name="askEmail"> Ask for visitor email</label>
+        <div class="field"><label>Keep visitor records for (days)</label><input name="retentionDays" type="number" min="1" max="3650"></div>
+        <div class="btnrow"><button class="btn btn-blue">Save</button><span class="saved" hidden>Saved</span></div>
+      </form>
+      <form class="settings" id="pin-form">
+        <div class="field"><label>Change admin PIN (4 digits)</label><input name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="New PIN"></div>
+        <div class="btnrow"><button class="btn btn-outline-dark">Update PIN</button><span class="saved" hidden>PIN updated</span></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="store.js"></script>
+<script src="mail.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
