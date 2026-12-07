@@ -10,60 +10,37 @@ The iPad sends each check-in to a Power Automate flow. The flow emails the host 
 2. Name it `Front desk visitor email`, choose the trigger **When an HTTP request is received**, and click **Create**.
 3. In the trigger, set **Who can trigger the flow** to **Anyone**. Leave the JSON schema empty.
 
-## 2. Read the check-in
+## 2. Send the email
 
-4. Add the action **Data Operation → Parse JSON**.
-   - **Content:** choose **Body** from the trigger.
-   - **Schema:** paste this:
+You'll fill in each box with an **expression**, not typed text. Click in the box, click **fx** (Insert expression), paste the expression, and click **Add**. It should show up as a purple chip. Typing `hostEmail` straight into a box won't work.
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "hostEmail": { "type": "string" },
-    "hostName": { "type": "string" },
-    "subject": { "type": "string" },
-    "html": { "type": "string" },
-    "visitorName": { "type": "string" },
-    "visitorCompany": { "type": "string" },
-    "visitorEmail": { "type": "string" },
-    "purpose": { "type": "string" },
-    "checkedInAt": { "type": "string" },
-    "office": { "type": "string" },
-    "photoBase64": { "type": "string" },
-    "photoFileName": { "type": "string" },
-    "test": { "type": "boolean" }
-  },
-  "required": ["hostEmail", "subject", "html"]
-}
-```
+4. Add a **Condition**. In the left box, insert the expression `json(string(triggerBody()))?['photoBase64']`, choose **is not equal to**, and leave the right box empty.
+5. Under **True**, add **Office 365 Outlook → Send an email from a shared mailbox (V2)** (or **Send an email (V2)** to send from your own account):
 
-## 3. Send the email
+| Field | Expression |
+|---|---|
+| Original Mailbox Address | your front-desk mailbox, typed normally (shared-mailbox action only) |
+| To | `json(string(triggerBody()))?['hostEmail']` |
+| Subject | `json(string(triggerBody()))?['subject']` |
+| Body | `json(string(triggerBody()))?['html']` |
+| Attachments Name (under Advanced parameters) | `json(string(triggerBody()))?['photoFileName']` |
+| Attachments Content | `base64ToBinary(json(string(triggerBody()))?['photoBase64'])` |
 
-5. Add a **Condition**: `photoBase64` **is not equal to** (leave the right side empty).
-6. Under **True**, add **Office 365 Outlook → Send an email from a shared mailbox (V2)** (or **Send an email (V2)** to send from your own account):
-   - **Original Mailbox Address:** your front-desk mailbox (shared-mailbox action only)
-   - **To:** `hostEmail`
-   - **Subject:** `subject`
-   - **Body:** `html`
-   - **Show all → Attachments:**
-     - **Name:** `photoFileName`
-     - **Content:** switch to **Expression** and enter `base64ToBinary(body('Parse_JSON')?['photoBase64'])`
-7. Under **False**, add the same email action with **To**, **Subject** and **Body** only (no attachment).
+6. Under **False**, add the same email action with only **To**, **Subject** and **Body** (no attachment).
 
-## 4. Reply to the iPad
+## 3. Reply to the iPad
 
-8. After the Condition (not inside it), add **Request → Response**:
+7. After the Condition (not inside it), add **Request → Response**:
    - **Status Code:** `200`
    - **Headers:** key `Access-Control-Allow-Origin`, value `*`
    - **Body:** `{"ok": true}`
 
    This step lets the iPad know the email went out. Without it, the iPad reports "Failed" even when the email was sent.
 
-## 5. Connect the iPad
+## 4. Connect the iPad
 
-9. **Save** the flow. Open the trigger again and copy the **HTTP URL** it now shows.
-10. On the iPad, press and hold the Slalom logo for 2 seconds, enter the admin PIN, go to **Email**, paste the URL, and tap **Save**.
-11. Pick yourself under **Send a test email** and tap **Send test**. You should get the email within a minute.
+8. **Save** the flow. Open the trigger again and copy the **HTTP URL** it now shows.
+9. On the iPad, press and hold the Slalom logo for 2 seconds, enter the admin PIN, go to **Email**, paste the URL, and tap **Save**.
+10. Pick yourself under **Send a test email** and tap **Send test**. You should get the email within a minute.
 
 Keep the flow URL private. Anyone who has it can make the flow send an email to a host.
